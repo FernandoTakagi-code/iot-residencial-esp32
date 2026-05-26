@@ -1,0 +1,27 @@
+# Firmware MicroPython (arquivo grande ~1.5MB, baixar separado)
+*.bin
+*.elf
+*.hex
+
+# Cache Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# VS Code (configurações locais)
+.vscode/settings.json
+.vscode/launch.json
+
+# Node-RED dados locais
+.node-red/
+
+# Sistema operacional
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Credenciais (NUNCA subir isso)
+secrets.py
+config_local.py
+.env

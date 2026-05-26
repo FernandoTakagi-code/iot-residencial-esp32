@@ -1,0 +1,87 @@
+{
+  "version": 1,
+  "author": "Projeto IoT Residencial",
+  "editor": "wokwi",
+  "parts": [
+    { "type": "board-esp32-devkit-c-v4", "id": "esp", "top": 160, "left": 160, "attrs": {} },
+    {
+      "type": "wokwi-dht22",
+      "id": "dht1",
+      "top": -124.5,
+      "left": 71.4,
+      "attrs": { "temperature": "27", "humidity": "65" }
+    },
+    {
+      "type": "wokwi-photoresistor-sensor",
+      "id": "ldr1",
+      "top": 99.2,
+      "left": -104.8,
+      "attrs": { "lux": "500" }
+    },
+    { "type": "wokwi-pir-motion-sensor", "id": "pir1", "top": -5.6, "left": 395.82, "attrs": {} },
+    { "type": "wokwi-gas-sensor", "id": "mq2", "top": -120, "left": 560, "attrs": {} },
+    {
+      "type": "wokwi-led",
+      "id": "led_sala",
+      "top": 400,
+      "left": -40,
+      "attrs": { "color": "yellow", "label": "LED Sala" }
+    },
+    {
+      "type": "wokwi-led",
+      "id": "led_quarto",
+      "top": 400,
+      "left": 60,
+      "attrs": { "color": "blue", "label": "LED Quarto" }
+    },
+    { "type": "wokwi-resistor", "id": "r1", "top": 340, "left": -40, "attrs": { "value": "220" } },
+    { "type": "wokwi-resistor", "id": "r2", "top": 340, "left": 60, "attrs": { "value": "220" } },
+    {
+      "type": "wokwi-buzzer",
+      "id": "buzzer1",
+      "top": 242.4,
+      "left": 414.6,
+      "attrs": { "volume": "0.1" }
+    },
+    { "type": "wokwi-servo", "id": "servo1", "top": 343.6, "left": 537.6, "attrs": {} },
+    {
+      "type": "board-ssd1306",
+      "id": "oled1",
+      "top": 492.74,
+      "left": 509.03,
+      "attrs": { "i2cAddress": "0x3c" }
+    }
+  ],
+  "connections": [
+    [ "esp:3V3", "dht1:VCC", "red", [ "v0" ] ],
+    [ "esp:GND.1", "dht1:GND", "black", [ "v0" ] ],
+    [ "esp:15", "dht1:DAT", "green", [ "v0" ] ],
+    [ "esp:3V3", "ldr1:VCC", "red", [ "v0" ] ],
+    [ "esp:GND.1", "ldr1:GND", "black", [ "v0" ] ],
+    [ "esp:34", "ldr1:AO", "orange", [ "v0" ] ],
+    [ "esp:5V", "pir1:VCC", "red", [ "v0" ] ],
+    [ "esp:GND.2", "pir1:GND", "black", [ "v0" ] ],
+    [ "esp:14", "pir1:OUT", "purple", [ "v0" ] ],
+    [ "esp:5V", "mq2:VCC", "red", [ "v0" ] ],
+    [ "esp:GND.2", "mq2:GND", "black", [ "v0" ] ],
+    [ "esp:35", "mq2:AOUT", "brown", [ "v0" ] ],
+    [ "esp:2", "r1:1", "yellow", [ "v0" ] ],
+    [ "r1:2", "led_sala:A", "yellow", [ "v0" ] ],
+    [ "led_sala:C", "esp:GND.2", "black", [ "v0" ] ],
+    [ "esp:4", "r2:1", "blue", [ "v0" ] ],
+    [ "r2:2", "led_quarto:A", "blue", [ "v0" ] ],
+    [ "led_quarto:C", "esp:GND.2", "black", [ "v0" ] ],
+    [ "esp:19", "buzzer1:1", "pink", [ "v0" ] ],
+    [ "buzzer1:2", "esp:GND.2", "black", [ "v0" ] ],
+    [ "esp:18", "servo1:PWM", "orange", [ "v0" ] ],
+    [ "esp:5V", "servo1:V+", "red", [ "v0" ] ],
+    [ "esp:GND.2", "servo1:GND", "black", [ "v0" ] ],
+    [ "esp:21", "oled1:SDA", "blue", [ "v0" ] ],
+    [ "esp:22", "oled1:SCL", "yellow", [ "v0" ] ],
+    [ "esp:3V3", "oled1:VCC", "red", [ "v0" ] ],
+    [ "esp:GND.2", "oled1:GND", "black", [ "v0" ] ],
+    [ "esp:TX", "$serialMonitor:RX", "", [] ],
+    [ "esp:RX", "$serialMonitor:TX", "", [] ]
+  ],
+  "dependencies": {}
+}
