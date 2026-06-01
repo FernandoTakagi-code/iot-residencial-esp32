@@ -18,11 +18,16 @@ MQTT_PORT   = 1883
 # ⚠️ IMPORTANTE: mude para algo único seu (ex: "esp32_fernando_2025")
 # Dois clientes com mesmo ID se desconectam mutuamente!
 CLIENT_ID = "esp32_" + ubinascii.hexlify(machine.unique_id()).decode()
-USAR_MQTT = False  # No Wokwi VS Code, deixe False se o broker externo travar o boot
+USAR_MQTT = True
 
-TOPIC_PUB_DATA   = b"casa/iot/sensores"
-TOPIC_PUB_ALERT  = b"casa/iot/alertas"
-TOPIC_SUB        = b"casa/iot/atuadores/#"   # wildcard - recebe todos os sub-tópicos
+TOPIC_PUB_TEMP   = b"casa/sensor/temperatura"
+TOPIC_PUB_UMID   = b"casa/sensor/umidade"
+TOPIC_PUB_LUZ    = b"casa/sensor/luminosidade"
+TOPIC_PUB_GAS    = b"casa/sensor/gas"
+TOPIC_PUB_PIR    = b"casa/sensor/movimento"
+TOPIC_PUB_ALERT  = b"casa/alerta"
+TOPIC_PUB_STATUS = b"casa/status/atuadores"
+TOPIC_SUB        = b"casa/cmd/#"
 
 # =============================================================================
 # HARDWARE - PINOS (compatível com o diagram.json)
@@ -131,8 +136,13 @@ def receber_mqtt(topic, msg):
         if status["buzzer"]: ligar_buzzer()
         else:                desligar_buzzer()
 
-    elif "servo" in topico:
-        controlar_servo(mensagem)
+    elif "servo" in topico or "janela" in topico:
+        if mensagem in ("1", "on", "ligar", "abrir"):
+            controlar_servo(180)
+        elif mensagem in ("0", "off", "desligar", "fechar"):
+            controlar_servo(0)
+        else:
+            controlar_servo(mensagem)
 
 # =============================================================================
 # MQTT - CONEXÃO
@@ -285,10 +295,21 @@ while True:
             "gas":         gas
         }
 
-        # Publica sensores via MQTT
+        # Publica sensores via MQTT nos topicos usados pelo Node-RED
         if client:
             try:
-                client.publish(TOPIC_PUB_DATA, ujson.dumps(dados))
+                client.publish(TOPIC_PUB_TEMP, str(temp))
+                client.publish(TOPIC_PUB_UMID, str(umid))
+                client.publish(TOPIC_PUB_LUZ, str(lux))
+                client.publish(TOPIC_PUB_GAS, str(gas))
+                client.publish(TOPIC_PUB_PIR, str(presenca))
+                client.publish(TOPIC_PUB_STATUS, ujson.dumps({
+                    "led_sala": status["led_sala"],
+                    "led_quarto": status["led_quarto"],
+                    "buzzer": status["buzzer"],
+                    "janela": 1 if status["servo"] > 0 else 0,
+                    "servo": status["servo"]
+                }))
             except Exception as e:
                 print("Pub err:", e)
 
@@ -300,7 +321,7 @@ while True:
 
         if alerta:
             if client:
-                try: client.publish(TOPIC_PUB_ALERT, ujson.dumps(alerta))
+                try: client.publish(TOPIC_PUB_ALERT, "{}: {} ({})".format(alerta["status"], alerta["motivo"], alerta["valor"]))
                 except: pass
             mostrar_oled(
                 "!! ALERTA !!",

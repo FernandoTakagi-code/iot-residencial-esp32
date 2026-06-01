@@ -55,7 +55,7 @@
   "connections": [
     [ "esp:3V3", "dht1:VCC", "red", [ "v0" ] ],
     [ "esp:GND.1", "dht1:GND", "black", [ "v0" ] ],
-    [ "esp:15", "dht1:DAT", "green", [ "v0" ] ],
+    [ "esp:15", "dht1:SDA", "green", [ "v0" ] ],
     [ "esp:3V3", "ldr1:VCC", "red", [ "v0" ] ],
     [ "esp:GND.1", "ldr1:GND", "black", [ "v0" ] ],
     [ "esp:34", "ldr1:AO", "orange", [ "v0" ] ],
